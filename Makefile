@@ -113,8 +113,8 @@ restart: ## rolling restart: make restart s=gateway
 	@r=$$($(KUBECTL) get deployment,daemonset -l app.kubernetes.io/name=$(s) -o name); \
 	$(KUBECTL) rollout restart $$r && $(KUBECTL) rollout status $$r
 
-grafana: ## open grafana on http://localhost:3000
-	kubectl --context $(CONTEXT) -n monitoring port-forward svc/monitoring-grafana 3000:80
+grafana: ## open grafana on http://localhost:3001 (3000 is the admin panel)
+	kubectl --context $(CONTEXT) -n monitoring port-forward svc/monitoring-grafana 3001:80
 
 db-status: ## database cluster, replication and backups
 	$(CNPG) status postgres
