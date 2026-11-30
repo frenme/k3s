@@ -39,4 +39,4 @@ How tokens are layered and how to change the design: [AGENTS.md](AGENTS.md).
 
 ## Deploy
 
-`wrangler.jsonc` sets the Cloudflare Pages project; rename it before the first deploy. `public/_headers` sets the security headers and the cache of `/assets`. `make web-deploy` needs `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in `secrets.local` or the environment.
+`wrangler.jsonc` sets the Cloudflare Pages project; rename it, then create the project once: `npx wrangler pages project create <name> --production-branch main` (with the token in the environment). `public/_headers` sets the security headers and the cache of `/assets`. `make web-deploy` needs `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in `secrets.local` or the environment.

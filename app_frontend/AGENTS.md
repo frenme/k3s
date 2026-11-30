@@ -8,8 +8,8 @@ Checks before a commit: `npm run lint && npm test && npm run build`. `make app` 
 
 The stack is the main value of this folder, so it must not rot:
 
-- Renovate opens a weekly PR for the npm packages (`renovate.json`, group "frontend packages"): merge it only with the three checks above green.
-- At the start of a real project run `npm outdated` and upgrade the majors Renovate holds back (Vite, React, TypeScript, Vitest, oxlint), one at a time, each with the checks green.
+- Renovate (`renovate.json`, Mondays) groups minor and patch updates of the npm packages into one PR and opens each major (Vite, React, TypeScript, Vitest, oxlint) as its own PR: merge only with the three checks above green.
+- At the start of a real project run `npm outdated` and take every pending major, one at a time, each with the checks green.
 - Upgrade `app_frontend` and `admin_frontend` together: they share the stack, the tokens approach and the component rules, so a fix of one usually belongs to the other.
 - The Node version of CI (`.github/workflows/ci.yml`) and the pinned wrangler (`WRANGLER_VERSION` in the `Makefile`) move with it.
 - Watch the bundle size `npm run build` prints; a jump after an upgrade is a finding.
