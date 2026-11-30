@@ -1,0 +1,39 @@
+name: deploy
+
+# ci deploys dev after a v* tag; prod by hand: gh workflow run deploy.yml --ref <tag> -f environment=prod
+on:
+  workflow_call:
+    inputs:
+      environment:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      environment:
+        type: choice
+        options: [dev, prod]
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    container: ghcr.io/helmfile/helmfile:v1.8.2
+    concurrency: deploy-${{ inputs.environment }}
+    env:
+      ENVIRONMENT: ${{ inputs.environment }}
+      REGISTRY: ghcr.io/${{ github.repository }}
+      TAG: ${{ github.ref_name }}
+      KUBECONFIG_CONTENT: ${{ secrets.KUBECONFIG }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          [ -n "$KUBECONFIG_CONTENT" ] || { echo "set the repository secret KUBECONFIG (the kubeconfig file)"; exit 1; }
+          [ -f "infra/deploy/sealed/$ENVIRONMENT.yaml" ] || { echo "infra/deploy/sealed/$ENVIRONMENT.yaml is missing: make seal ENV=$ENVIRONMENT and commit it"; exit 1; }
+          umask 077
+          printf '%s\n' "$KUBECONFIG_CONTENT" > "$RUNNER_TEMP/kubeconfig"
+          echo "KUBECONFIG=$RUNNER_TEMP/kubeconfig" >> "$GITHUB_ENV"
+      - run: helmfile -f infra/deploy/helmfile.yaml.gotmpl -e "$ENVIRONMENT" sync
