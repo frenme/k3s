@@ -79,7 +79,6 @@ domain: example.com
 # Keys of <env>.env for Terraform, Postgres, Redis, Grafana, Alertmanager and the backups; services list theirs in apps.
 infraEnv:
   - HCLOUD_TOKEN
-  - CLOUDFLARE_API_TOKEN
   - REGISTRY_HOST
   - REGISTRY_USERNAME
   - REGISTRY_PASSWORD

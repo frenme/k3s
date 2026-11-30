@@ -49,7 +49,7 @@ def main() -> None:
     tmp.write_text("".join(lines))
     tmp.replace(target)
     print(f"created {target}, keep a copy in a password manager")
-    print(f"fill in the empty values (HCLOUD_TOKEN, CLOUDFLARE_API_TOKEN, S3_*, REGISTRY_* ... as you need them), then: make seal ENV={env}")
+    print(f"fill in the empty values (HCLOUD_TOKEN, S3_*, REGISTRY_* ... as you need them), then: make seal ENV={env}")
 
 
 if __name__ == "__main__":
