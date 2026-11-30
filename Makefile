@@ -35,7 +35,7 @@ endef
 .PHONY: fmt lint openapi test test-integration e2e images push
 .PHONY: up down deploy template status logs restart grafana
 .PHONY: db-status db-promote psql backup-now
-.PHONY: admin app landing web-check web-deploy
+.PHONY: admin app web-check web-deploy
 .PHONY: infra-plan infra-apply infra-destroy kubeconfig wait-nodes bootstrap sealed-secrets env-file seal seal-cert install-host agent-kubeconfig mcp
 
 help:
@@ -134,17 +134,14 @@ admin: ## the admin panel on http://localhost:3000, the backend URL and an admin
 app: ## the web app on http://localhost:5173
 	cd $(APP_WEB) && { [ -d node_modules ] || npm ci; } && npm run dev
 
-landing: ## the landing page on http://localhost:8000
-	python3 -m http.server -d landing/public 8000
-
 web-check: ## lint, test and build both frontends
 	@for d in $(ADMIN) $(APP_WEB); do (cd $$d && { [ -d node_modules ] || npm ci; } && npm run lint && npm test && npm run build) || exit 1; done
 
-web-deploy: ## publish a frontend to Cloudflare Pages: make web-deploy WEB=admin_frontend|app_frontend|landing (project name in its wrangler.jsonc, needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID from secrets.local)
-	@[ -f "$(WEB)/wrangler.jsonc" ] || { echo "usage: make web-deploy WEB=$(ADMIN)|$(APP_WEB)|landing"; exit 1; }
+web-deploy: ## publish a frontend to Cloudflare Pages: make web-deploy WEB=admin_frontend (project name in its wrangler.jsonc, needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID from secrets.local)
+	@[ -f "$(WEB)/wrangler.jsonc" ] || { echo "usage: make web-deploy WEB=$(ADMIN)|$(APP_WEB)"; exit 1; }
 	@set -euo pipefail; [ ! -f secrets.local ] || { set -a; . ./secrets.local; set +a; }; \
 	[ -n "$${CLOUDFLARE_API_TOKEN:-}" ] && [ -n "$${CLOUDFLARE_ACCOUNT_ID:-}" ] || { echo "set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in secrets.local or the environment"; exit 1; }; \
-	cd $(WEB) && { [ ! -f package.json ] || { { [ -d node_modules ] || npm ci; } && npm run build; }; } && npx --yes wrangler@$(WRANGLER_VERSION) pages deploy --branch main
+	cd $(WEB) && { [ -d node_modules ] || npm ci; } && npm run build && npx --yes wrangler@$(WRANGLER_VERSION) pages deploy --branch main
 
 infra-plan: remote-only ## plan servers of ENV
 	$(call terraform,plan)
