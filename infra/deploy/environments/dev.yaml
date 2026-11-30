@@ -9,12 +9,6 @@ appDefaults:
   pdb:
     enabled: false
 
-apps:
-  gateway:
-    values:
-      env:
-        CORS_ORIGINS: https://dev.{domain}
-
 postgres:
   pooler:
     instances: 1

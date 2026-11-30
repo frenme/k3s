@@ -20,6 +20,7 @@ spec:
         app.kubernetes.io/instance: {{ .Release.Name }}
       annotations:
         checksum/config: {{ toYaml .Values | sha256sum }}
+        checksum/secrets: {{ .Values.secretsChecksum | quote }}
     spec:
       automountServiceAccountToken: false
       securityContext:
@@ -32,12 +33,12 @@ spec:
         - name: redis
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           imagePullPolicy: IfNotPresent
-          args: ["redis-server", "/etc/redis/redis.conf"]
+          args: ["redis-server", "/etc/redis/redis.conf", "--requirepass", "$(REDISCLI_AUTH)"]
           env:
             - name: REDISCLI_AUTH
               valueFrom:
                 secretKeyRef:
-                  name: {{ .Release.Name }}
+                  name: {{ .Release.Name }}-auth
                   key: password
           volumeMounts:
             - name: config
@@ -64,8 +65,8 @@ spec:
             {{- toYaml .Values.resources | nindent 12 }}
       volumes:
         - name: config
-          secret:
-            secretName: {{ .Release.Name }}
+          configMap:
+            name: {{ .Release.Name }}
             items:
               - key: redis.conf
                 path: redis.conf

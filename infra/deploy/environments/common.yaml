@@ -19,6 +19,8 @@ apps:
       replicas: 2
   gateway:
     gateway: true
+    env: [CORS_ORIGINS]
+    secretEnv: [JWT_SECRET]
     values:
       kind: DaemonSet
       terminationGracePeriodSeconds: 90
@@ -74,6 +76,19 @@ apps:
 
 domain: example.com
 
+# Keys of <env>.env for Terraform, Postgres, Redis, Grafana, Alertmanager and the backups; services list theirs in apps.
+infraEnv:
+  - HCLOUD_TOKEN
+  - REGISTRY_HOST
+  - REGISTRY_USERNAME
+  - REGISTRY_PASSWORD
+  - S3_ACCESS_KEY_ID
+  - S3_SECRET_ACCESS_KEY
+  - DB_SECRET
+  - REDIS_PASSWORD
+  - GRAFANA_PASSWORD
+  - ALERTS_TELEGRAM_BOT_TOKEN
+
 cloudflareOnly: false
 
 k3sVersion: v1.35.9+k3s1
@@ -81,6 +96,10 @@ k3sVersion: v1.35.9+k3s1
 autoUpdates: false
 
 backups: false
+
+alerts:
+  # 0 is off.
+  telegramChatId: 0
 
 s3:
   endpoint: s3.example.com

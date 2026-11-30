@@ -1,16 +1,11 @@
-{{- if not .Values.auth.password }}
-{{- fail "set auth.password" }}
-{{- end }}
 apiVersion: v1
-kind: Secret
+kind: ConfigMap
 metadata:
   name: {{ .Release.Name }}
   labels:
     app.kubernetes.io/name: redis
     app.kubernetes.io/instance: {{ .Release.Name }}
-type: Opaque
-stringData:
-  password: {{ .Values.auth.password | quote }}
+data:
   redis.conf: |
     save ""
     appendonly no
@@ -19,4 +14,3 @@ stringData:
     lazyfree-lazy-eviction yes
     lazyfree-lazy-expire yes
     tcp-keepalive 60
-    requirepass {{ .Values.auth.password | quote }}

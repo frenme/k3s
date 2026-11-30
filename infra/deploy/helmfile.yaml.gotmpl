@@ -3,18 +3,19 @@ environments:
     values:
       - environments/common.yaml
       - environments/local.yaml
+      - environments/env.yaml.gotmpl
   dev:
     values:
       - environments/common.yaml
       - environments/cloudflare.yaml
       - environments/dev.yaml
-      - environments/secrets.yaml.gotmpl
+      - environments/env.yaml.gotmpl
   prod:
     values:
       - environments/common.yaml
       - environments/cloudflare.yaml
       - environments/prod.yaml
-      - environments/secrets.yaml.gotmpl
+      - environments/env.yaml.gotmpl
 
 ---
 
@@ -33,6 +34,8 @@ repositories:
     url: https://grafana-community.github.io/helm-charts
   - name: rancher-charts
     url: https://charts.rancher.io
+  - name: sealed-secrets
+    url: https://bitnami.github.io/sealed-secrets
 
 helmDefaults:
   kubeContext: {{ .Values.kubeContext }}
@@ -63,6 +66,14 @@ missingFileHandler: Debug
 {{- if and (eq (index (index $appSchema $key) "type") "boolean") (not (kindIs "bool" $value)) }}
 {{- fail (printf "apps.%s.%s must be true or false, got %v" $name $key $value) }}
 {{- end }}
+{{- if and (eq (index (index $appSchema $key) "type") "array") (not (kindIs "slice" $value)) }}
+{{- fail (printf "apps.%s.%s must be a list of env names, e.g. [JWT_SECRET]" $name $key) }}
+{{- end }}
+{{- end }}
+{{- range $key := $app | get "env" list }}
+{{- if has $key ($app | get "secretEnv" list) }}
+{{- fail (printf "apps.%s: %s is in both env and secretEnv" $name $key) }}
+{{- end }}
 {{- end }}
 {{- end }}
 
@@ -81,6 +92,23 @@ templates:
       - values/derived/app.yaml.gotmpl
 
 releases:
+  - name: sealed-secrets
+    installed: {{ not $local }}
+    namespace: kube-system
+    chart: sealed-secrets/sealed-secrets
+    version: 2.22.0
+    values:
+      - fullnameOverride: sealed-secrets-controller
+        keyrenewperiod: "0"
+
+  - name: monitoring-secrets
+    namespace: monitoring
+    chart: ./helm/secrets
+    values:
+      - values/derived/secrets.yaml.gotmpl
+    needs:
+      - kube-system/sealed-secrets
+
   - name: monitoring
     installed: {{ $metrics }}
     namespace: monitoring
@@ -88,6 +116,8 @@ releases:
       - template: layered
     chart: prometheus-community/kube-prometheus-stack
     version: 92.10.1
+    needs:
+      - monitoring/monitoring-secrets
 
   - name: grafana
     installed: {{ not $metrics }}
@@ -96,6 +126,8 @@ releases:
       - template: layered
     chart: grafana-community/grafana
     version: 14.1.0
+    needs:
+      - monitoring/monitoring-secrets
 
   - name: loki
     namespace: monitoring
@@ -151,6 +183,14 @@ releases:
     needs:
       - monitoring/monitoring
 
+  - name: secrets
+    namespace: {{ .Values.namespace }}
+    chart: ./helm/secrets
+    values:
+      - values/derived/secrets.yaml.gotmpl
+    needs:
+      - kube-system/sealed-secrets
+
   - name: cnpg
     namespace: cnpg-system
     inherit:
@@ -176,6 +216,7 @@ releases:
     needs:
       - cnpg-system/cnpg
       - monitoring/monitoring
+      - secrets
       {{- if $backups }}
       - cnpg-system/barman-cloud
       {{- end }}
@@ -186,6 +227,7 @@ releases:
     chart: ./helm/redis
     needs:
       - monitoring/monitoring
+      - secrets
 
 {{- range $name, $app := .Values.apps }}
 
@@ -197,6 +239,7 @@ releases:
     {{- end }}
     needs:
       - monitoring/monitoring
+      - secrets
       {{- if and (not (dig "gateway" false $app)) (dig "database" true $app) }}
       - postgres
       {{- end }}

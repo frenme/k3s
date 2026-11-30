@@ -23,7 +23,8 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/secret: {{ toYaml .Values.secretEnv | sha256sum }}
+        # The env comes from Secrets of another release, so a change of them must restart the pods.
+        checksum/secrets: {{ .Values.secretsChecksum | quote }}
         checksum/env: {{ toYaml .Values.env | sha256sum }}
       labels:
         {{- include "service.selectorLabels" . | nindent 8 }}
@@ -72,11 +73,12 @@ spec:
             - name: {{ $k }}
               value: {{ $v | quote }}
             {{- end }}
-          {{- if .Values.secretEnv }}
+          # Made by the secrets release: plain settings and secrets of this service.
           envFrom:
+            - configMapRef:
+                name: {{ include "service.fullname" . }}-env
             - secretRef:
-                name: {{ include "service.fullname" . }}
-          {{- end }}
+                name: {{ include "service.fullname" . }}-env
           startupProbe:
             httpGet:
               path: /healthz

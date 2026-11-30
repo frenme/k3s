@@ -27,7 +27,7 @@
         "database": {
           "type": "boolean",
           "default": true,
-          "description": "Own Postgres schema and role; the password is derived from secrets.dbSecret and the service name."
+          "description": "Own Postgres schema and role; the password is derived from DB_SECRET of the env file and the service name."
         },
         "redis": {
           "type": "boolean",
@@ -43,6 +43,18 @@
           "type": "boolean",
           "default": false,
           "description": "The Postgres role reads every schema (pg_read_all_data), read only (admin)."
+        },
+        "env": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
+          "uniqueItems": true,
+          "description": "Plain env vars from infra/deploy/environments/<env>.env (ConfigMap <name>-env), each key must be in the file; an empty value is not passed, so the service default applies."
+        },
+        "secretEnv": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
+          "uniqueItems": true,
+          "description": "Secret env vars from infra/deploy/environments/<env>.env (Secret <name>-env, sealed on dev and prod), each must be set."
         },
         "values": {
           "type": "object",

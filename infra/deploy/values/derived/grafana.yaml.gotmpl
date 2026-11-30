@@ -1,5 +1,9 @@
 fullnameOverride: monitoring-grafana
-adminPassword: {{ .Values.secrets.grafana | quote }}
+# Made by the monitoring-secrets release from GRAFANA_PASSWORD.
+admin:
+  existingSecret: grafana-admin
+  userKey: admin-user
+  passwordKey: admin-password
 
 persistence:
   enabled: false

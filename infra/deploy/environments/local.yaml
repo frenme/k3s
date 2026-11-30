@@ -8,12 +8,6 @@ appDefaults:
   pdb:
     enabled: false
 
-apps:
-  gateway:
-    values:
-      env:
-        CORS_ORIGINS: http://localhost:5173,http://localhost:3000
-
 postgres:
   pooler:
     instances: 1
@@ -23,12 +17,6 @@ telemetry:
     metrics: 2d
     logs: 48h
     traces: 48h
-
-secrets:
-  dbSecret: dev-db-secret
-  redis: dev-redis-password
-  jwt: dev-jwt-secret
-  grafana: dev-grafana-password
 
 releaseValues:
   loki:

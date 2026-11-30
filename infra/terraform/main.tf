@@ -1,8 +1,10 @@
-data "sops_file" "secrets" {
-  source_file = "${path.module}/../deploy/environments/${var.environment}.secrets.yaml"
-}
-
 locals {
+  env_lines = sensitive([
+    for line in split("\n", file("${path.module}/../deploy/environments/${var.environment}.env")) : trimspace(line)
+    if trimspace(line) != "" && !startswith(trimspace(line), "#")
+  ])
+  secrets = sensitive({ for line in local.env_lines : regex("^([A-Z][A-Z0-9_]*)=", line)[0] => trimprefix(line, regex("^[A-Z][A-Z0-9_]*=", line)) })
+
   name = "k3s-${var.environment}"
   deploy = merge(
     yamldecode(file("${path.module}/../deploy/environments/common.yaml")),
@@ -12,13 +14,16 @@ locals {
   image       = "ubuntu-24.04"
   etcd_s3     = local.deploy.backups
   web_sources = local.deploy.cloudflareOnly ? local.deploy.cloudflare : ["0.0.0.0/0"]
-  secrets     = yamldecode(data.sops_file.secrets.raw).secrets
-  registry    = try(local.secrets.registry, null)
-  labels      = { cluster = local.name }
+  registry = lookup(local.secrets, "REGISTRY_HOST", "") == "" ? null : {
+    host     = local.secrets.REGISTRY_HOST
+    username = local.secrets.REGISTRY_USERNAME
+    password = local.secrets.REGISTRY_PASSWORD
+  }
+  labels = { cluster = local.name }
 }
 
 provider "hcloud" {
-  token = local.secrets.hcloud.token
+  token = local.secrets.HCLOUD_TOKEN
 }
 
 resource "random_password" "token" {
@@ -133,8 +138,8 @@ resource "hcloud_server" "server" {
       endpoint   = local.deploy.s3.endpoint
       bucket     = local.deploy.s3.bucket
       folder     = "${local.name}/etcd"
-      access_key = local.secrets.s3.accessKeyId
-      secret_key = local.secrets.s3.secretAccessKey
+      access_key = local.secrets.S3_ACCESS_KEY_ID
+      secret_key = local.secrets.S3_SECRET_ACCESS_KEY
     } : null
     registry = local.registry
   })

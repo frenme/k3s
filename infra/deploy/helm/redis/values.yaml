@@ -4,8 +4,8 @@ image:
 
 services: []
 
-auth:
-  password: ""
+# The password is in the Secret <release>-auth, made by the secrets release; this restarts the pod when it changes.
+secretsChecksum: ""
 
 maxmemory: 256mb
 

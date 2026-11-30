@@ -24,14 +24,13 @@ pooler:
     limits:
       memory: 256Mi
 
+# The role passwords (Secrets postgres-<service>) and the S3 keys (postgres-s3) come from the secrets release.
 backup:
   enabled: false
   serverName: postgres
   destinationPath: ""
   endpointURL: ""
   retention: 7d
-  accessKeyId: ""
-  secretAccessKey: ""
 
 restore:
   enabled: false

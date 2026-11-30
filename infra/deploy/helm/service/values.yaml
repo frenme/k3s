@@ -8,7 +8,8 @@ replicas: 0
 
 env: {}
 
-secretEnv: {}
+# Changes whenever the env file or the sealed secrets change, so the pods restart.
+secretsChecksum: ""
 
 tracing:
   endpoint: ""

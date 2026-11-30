@@ -1,5 +1,6 @@
 bin/
 dist/
+node_modules/
 .idea/
 .vscode/
 .DS_Store
@@ -10,4 +11,14 @@ kubeconfig*
 *.tfstate
 *.tfstate.*
 terraform.tfstate.d/
-.gitlab-ci-local/
+.venv/
+__pycache__/
+
+# Secrets: dev.env and prod.env are made by make env-file and sealed by make seal; local.env holds the local cluster only.
+infra/deploy/environments/*.env
+infra/deploy/environments/*.env.*
+!infra/deploy/environments/local.env
+*.local
+
+# Cloudflare Pages cache of wrangler (make web-deploy)
+.wrangler/

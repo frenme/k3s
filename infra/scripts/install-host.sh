@@ -18,6 +18,8 @@ esac
 
 root=$(cd "$(dirname "$0")/../.." && pwd)
 version=$(sed -n 's/^k3sVersion: *//p' "$root/infra/deploy/environments/common.yaml")
+# An empty version would silently install the latest k3s.
+[ -n "$version" ] || { echo "k3sVersion is missing in infra/deploy/environments/common.yaml" >&2; exit 1; }
 user=${SSH_USER:-root}
 ssh_opts=(-o StrictHostKeyChecking=accept-new -o ConnectTimeout=10)
 
@@ -63,6 +65,7 @@ if [ "${DRY_RUN:-}" = 1 ]; then
   exit 0
 fi
 
+# shellcheck disable=SC2029 # $remote is built here on purpose
 echo "$config" | ssh "${ssh_opts[@]}" "$user@$host" "$remote"
 echo "k3s installed on $host as $role"
 if [ "$mode" = server ]; then

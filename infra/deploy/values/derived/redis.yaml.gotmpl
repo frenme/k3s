@@ -1,5 +1,4 @@
-auth:
-  password: {{ .Values.secrets.redis | quote }}
+secretsChecksum: {{ .Values | get "secretsChecksum" "" | quote }}
 
 services:
   {{- range $name, $app := .Values.apps }}

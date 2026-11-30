@@ -22,7 +22,7 @@ deploy/      Helmfile, own charts, settings per environment
 - Ports 80 and 443 of the edges are open to everyone (`cloudflareOnly: false`).
 - `dev` runs without metrics and traces: services, logs and a plain Grafana.
 - One core server (control plane, databases, services) and one or more edge servers (Traefik and the gateway only), or one server for everything: `edge = true` inside `server` and no `nodes`.
-- Database passwords are derived from `secrets.dbSecret` and the service name, not stored.
+- Database passwords are derived from `DB_SECRET` and the service name, not stored.
 - Automatic reboots and k3s upgrades (`autoUpdates`) are on in prod only.
 
 ## Local
@@ -38,9 +38,9 @@ make down
 
 ## Dev or prod
 
-1. Once per project: `make init`. It creates your age key for sops (back it up), puts it in `.sops.yaml`, asks for your `domain` (hosts are `dev.<domain>` and `prod.<domain>`) and puts your SSH public key into the tfvars. `DOMAIN`, `SSH_KEY_FILE` and `YES=1` make it non-interactive. Secrets encrypted for the old key become unreadable: recreate them in step 3.
+1. Once per project: `make init`. It asks for your `domain` (hosts are `dev.<domain>` and `prod.<domain>`) and puts your SSH public key into the tfvars. `DOMAIN`, `SSH_KEY_FILE` and `YES=1` make it non-interactive.
 2. Edit `terraform/envs/<env>.tfvars`: `server` is the core, `nodes` are edges.
-3. `make secrets ENV=<env>` asks for the Hetzner token, makes `dbSecret`, `redis`, `jwt`, `grafana` and encrypts them.
+3. `make env-file ENV=<env>` creates `infra/deploy/environments/<env>.env` (git-ignored) with new passwords and a JWT key; add `HCLOUD_TOKEN` and the keys you need (`S3_*`, `REGISTRY_*`, `ALERTS_TELEGRAM_BOT_TOKEN`). Keep a copy in a password manager. Sealing comes after the servers exist (`make bootstrap` does it): `make sealed-secrets seal-cert seal ENV=<env>`, then commit `infra/deploy/sealed/<env>.yaml` and `<env>.pem`.
 4. `make push REGISTRY=<registry> TAG=<tag>` builds every service of `app/cmd` for `linux/amd64` into a registry the servers can pull.
 5. `make bootstrap ENV=<env> REGISTRY=<registry> TAG=<tag>`: servers, kubeconfig, wait until every node is Ready, deploy. The steps also run alone: `make infra-plan`, `infra-apply`, `kubeconfig` (`HOST=<ip>` overrides the Terraform ip), `wait-nodes`, `deploy`.
 6. Remove everything: `protected = false` in the tfvars, `make infra-apply ENV=<env>`, `make infra-destroy ENV=<env>`. Servers are billed by the hour.
@@ -76,14 +76,14 @@ Every environment is its own cluster with its own Terraform workspace, secrets a
 | an edge in another region | add an entry to `nodes` in the tfvars, `make infra-apply` |
 | remove a node | delete its entry, `make infra-apply`, then `kubectl delete node k3s-<env>-<name>` |
 | a Postgres replica | a `nodes` entry with `role = "core"` and `postgres.instances: 2` in the env file (failover needs the API on the core server) |
-| backups | a real S3 in `s3` of `common.yaml`, keys in the secrets, `backups: true` |
+| backups | a real S3 in `s3` of `common.yaml`, `S3_*` keys in the env file, `backups: true` |
 | restore Postgres | with `backups: true`: `releaseValues.postgres.restore: {enabled: true, serverName: <old name>}` in the env file and a new `postgres.backupServerName` |
 | origin only through Cloudflare | `cloudflareOnly: true`; refresh the ranges with `make cloudflare-ips` |
 | automatic reboots and upgrades | `autoUpdates: true` in the env file |
-| a private registry | `registry: {host, username, password}` in the env secrets (`sops`), only for servers created after the change |
+| a private registry | `REGISTRY_HOST`, `REGISTRY_USERNAME`, `REGISTRY_PASSWORD` in the env file, only for servers created after the change |
 
 ## CI
 
-A `v*` tag builds and scans the images, deploys dev, then prod by hand. The deploy job needs the CI/CD variables `KUBECONFIG` (File, with the contexts `k3s-dev` and `k3s-prod`) and `SOPS_AGE_KEY` (the private age key).
+GitHub Actions (`.github/workflows`): `ci.yml` checks Go, the charts and both frontends on every push and PR; a `v*` tag builds and scans the images and deploys dev through `deploy.yml`; prod is by hand: `gh workflow run deploy.yml --ref <tag> -f environment=prod`. It needs one repository secret, `KUBECONFIG` (the contexts `k3s-dev` and `k3s-prod`). The sealed files in the repository are all the secrets a deploy needs.
 
 Rules for agents and details: [AGENTS.md](AGENTS.md).

@@ -10,9 +10,5 @@ terraform {
       source  = "hashicorp/random"
       version = "~> 3.9"
     }
-    sops = {
-      source  = "carlpett/sops"
-      version = "~> 1.2"
-    }
   }
 }

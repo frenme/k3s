@@ -17,8 +17,6 @@ appDefaults:
 apps:
   gateway:
     values:
-      env:
-        CORS_ORIGINS: https://{domain}
       ingress:
         routes:
           users:

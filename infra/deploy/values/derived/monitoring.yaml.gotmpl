@@ -1,7 +1,11 @@
-{{- $telegram := dig "telegram" "chatId" 0 .Values.secrets }}
+{{- $telegram := .Values.alerts.telegramChatId }}
 {{- $traces := .Values.telemetry.traces }}
 grafana:
-  adminPassword: {{ .Values.secrets.grafana | quote }}
+  # Made by the monitoring-secrets release from GRAFANA_PASSWORD.
+  admin:
+    existingSecret: grafana-admin
+    userKey: admin-user
+    passwordKey: admin-password
   additionalDataSources:
     - name: Loki
       type: loki
@@ -45,6 +49,11 @@ prometheus:
     retention: {{ .Values.telemetry.retention.metrics }}
 
 alertmanager:
+  {{- if $telegram }}
+  alertmanagerSpec:
+    # Mounted at /etc/alertmanager/secrets/alertmanager-telegram, made by the monitoring-secrets release.
+    secrets: [alertmanager-telegram]
+  {{- end }}
   config:
     global:
       resolve_timeout: 5m
@@ -69,7 +78,7 @@ alertmanager:
       {{- if $telegram }}
       - name: telegram
         telegram_configs:
-          - bot_token: {{ .Values.secrets.telegram.botToken | quote }}
-            chat_id: {{ .Values.secrets.telegram.chatId }}
+          - bot_token_file: /etc/alertmanager/secrets/alertmanager-telegram/bot-token
+            chat_id: {{ int64 $telegram }}
             send_resolved: true
       {{- end }}
