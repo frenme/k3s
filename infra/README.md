@@ -45,7 +45,7 @@ make down
 5. `make bootstrap ENV=<env> REGISTRY=<registry> TAG=<tag>`: servers, kubeconfig, wait until every node is Ready, deploy. The steps also run alone: `make infra-plan`, `infra-apply`, `kubeconfig` (`HOST=<ip>` overrides the Terraform ip), `wait-nodes`, `deploy`.
 6. Remove everything: `protected = false` in the tfvars, `make infra-apply ENV=<env>`, `make infra-destroy ENV=<env>`. Servers are billed by the hour.
 
-In Cloudflare: proxy the domain and set SSL/TLS to Full.
+In Cloudflare: set SSL/TLS to Full (a zone-wide setting, so by hand). With `CLOUDFLARE_API_TOKEN` in the env file (a token with `Zone:DNS:Edit` and `Zone:Zone:Read` on the zone) `make infra-apply` also creates a proxied A record of the env host for every edge; without it, add the records yourself.
 
 ### Your own Ubuntu server instead of Hetzner
 
