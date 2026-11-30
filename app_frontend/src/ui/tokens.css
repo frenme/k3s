@@ -1,0 +1,210 @@
+/*
+  Design tokens, the only place with raw values.
+  1. Palette and scales: raw colors and sizes. Nothing outside this file reads them.
+  2. Semantic tokens: what a value is for. Components read these.
+  3. Component tokens: the measures of each component, so a layout change is one line here.
+*/
+
+:root {
+  color-scheme: light;
+
+  /* 1. Palette */
+  --palette-ink: #2c2d33;
+  --palette-ink-40: rgb(44 45 51 / 40%);
+  --palette-ink-10: rgb(44 45 51 / 10%);
+  --palette-grey: #6d6e72;
+  --palette-line: #e5e5ea;
+  --palette-white: #ffffff;
+  --palette-white-glass: rgb(255 255 255 / 69%);
+  --palette-canvas: #f2f3f5;
+  --palette-red: #b3261e;
+  --palette-green: #187a33;
+  --palette-green-soft: #e2f4e6;
+  --palette-amber: #946200;
+  --palette-amber-soft: #fbefcc;
+  --palette-shadow: rgb(0 0 0 / 12%);
+
+  /* The brand accent, the one color that changes; set it on :root or on an element with data-accent. */
+  --accent: #2f5bea;
+
+  /* 1. Spacing scale, named by pixels */
+  --space-0: 0px;
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-14: 14px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-22: 22px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-40: 40px;
+
+  /* 1. Radius scale, named by pixels */
+  --radius-6: 6px;
+  --radius-12: 12px;
+  --radius-14: 14px;
+  --radius-16: 16px;
+  --radius-18: 18px;
+  --radius-22: 22px;
+  --radius-28: 28px;
+  --radius-full: 9999px;
+
+  /* 1. Type scale: Onest, sizes 44 / 20 / 16 / 14 / 12 */
+  --font-sans: 'Onest Variable', -apple-system, system-ui, sans-serif;
+  --weight-regular: 400;
+  --weight-semibold: 600;
+  --font-size-44: 44px;
+  --font-size-20: 20px;
+  --font-size-16: 16px;
+  --font-size-14: 14px;
+  --font-size-12: 12px;
+  --line-height-50: 50px;
+  --line-height-26: 26px;
+  --line-height-22: 22px;
+  --line-height-20: 20px;
+  --line-height-16: 16px;
+
+  /* 2. Colors */
+  --color-text: var(--palette-ink);
+  --color-text-secondary: var(--palette-grey);
+  --color-text-tertiary: var(--palette-ink-40);
+  --color-text-inverse: var(--palette-white);
+  --color-text-danger: var(--palette-red);
+  --color-bg: var(--palette-white);
+  --color-bg-canvas: var(--palette-canvas);
+  --color-surface: var(--palette-white);
+  --color-surface-inverse: var(--palette-ink);
+  --color-surface-glass: var(--palette-white-glass);
+  --color-fill: var(--palette-ink-10);
+  --color-fill-strong: var(--palette-ink-40);
+  --color-border: var(--palette-line);
+  --color-border-strong: var(--palette-ink);
+  --color-scrim: var(--palette-ink-40);
+  --color-focus: var(--palette-ink);
+  --color-success: var(--palette-green);
+  --color-success-soft: var(--palette-green-soft);
+  --color-warning: var(--palette-amber);
+  --color-warning-soft: var(--palette-amber-soft);
+  --shadow-raised: 0 1px 2px var(--palette-shadow);
+
+  /* 2. Typography: font shorthands, then tracking */
+  --type-display: var(--weight-semibold) var(--font-size-44) / var(--line-height-50) var(--font-sans);
+  --type-title: var(--weight-semibold) var(--font-size-20) / var(--line-height-26) var(--font-sans);
+  --type-body: var(--weight-regular) var(--font-size-16) / var(--line-height-22) var(--font-sans);
+  --type-caption: var(--weight-regular) var(--font-size-14) / var(--line-height-20) var(--font-sans);
+  --type-small: var(--weight-regular) var(--font-size-12) / var(--line-height-16) var(--font-sans);
+  --type-overline: var(--weight-semibold) var(--font-size-14) / var(--line-height-20) var(--font-sans);
+  --tracking-display: -0.03em;
+  --tracking-title: -0.01em;
+  --tracking-overline: 0.05em;
+
+  /* 2. Spacing roles */
+  --space-page: var(--space-16);
+  --space-page-text: var(--space-20);
+
+  /* 2. Radius roles */
+  --radius-card: var(--radius-22);
+  --radius-card-sm: var(--radius-12);
+  --radius-card-lg: var(--radius-28);
+  --radius-field: var(--radius-16);
+
+  /* 2. Lines and states */
+  --border-width: 1px;
+  --hairline: 0.5px;
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+  --focus-ring: var(--focus-ring-width) solid var(--color-focus);
+  --opacity-disabled: 0.4;
+  --size-touch: 44px;
+  --size-visually-hidden: 1px;
+
+  /* 2. Motion */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 280ms;
+  --duration-spin: 700ms;
+  --duration-pulse: 900ms;
+  --press-scale: 0.97;
+
+  --glass-blur: 3px;
+
+  /* 2. Icons */
+  --icon-xs: 14px;
+  --icon-sm: 16px;
+  --icon-md: 20px;
+  --icon-lg: 22px;
+  --icon-xl: 26px;
+  --icon-2xl: 28px;
+  --icon-stroke-xs: 2.2;
+  --icon-stroke-sm: 2.2;
+  --icon-stroke-md: 2;
+  --icon-stroke-lg: 1.9;
+  --icon-stroke-xl: 2.2;
+  --icon-stroke-2xl: 2;
+
+  /* 3. Button */
+  --button-height-sm: 30px;
+  --button-height-md: 38px;
+  --button-height-lg: 52px;
+  --button-padding-sm: var(--space-12);
+  --button-padding-md: var(--space-14);
+  --button-padding-lg: var(--space-16);
+  --button-gap: var(--space-8);
+
+  /* 3. Icon button */
+  --icon-button-sm: 32px;
+  --icon-button-md: 40px;
+  --icon-button-lg: 54px;
+  --icon-button-xl: 72px;
+
+  /* 3. Badges */
+  --tag-height: 24px;
+  --tag-padding: 9px;
+  --dot-size: 8px;
+
+  /* 3. Avatar */
+  --avatar-xs: 26px;
+  --avatar-sm: 32px;
+  --avatar-md: 36px;
+  --avatar-lg: 44px;
+  --avatar-xl: 56px;
+  --avatar-2xl: 64px;
+
+  /* 3. Switch */
+  --switch-width: 46px;
+  --switch-height: 28px;
+  --switch-inset: 2px;
+
+  /* 3. Fields */
+  --field-height: 52px;
+  --field-padding: var(--space-16);
+
+  /* 3. Skeleton */
+  --skeleton-block-height: 56px;
+
+  /* 3. Spinner */
+  --spinner-stroke: 2px;
+}
+
+/* Accent shades derive from --accent where it is set, so a data-accent subtree gets its own. */
+:root,
+[data-accent] {
+  --color-accent: var(--accent);
+  --color-accent-soft: color-mix(in srgb, var(--accent) 15%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+    --duration-spin: 2s;
+    --duration-pulse: 0ms;
+    --press-scale: 1;
+  }
+}

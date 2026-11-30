@@ -1,0 +1,38 @@
+.field {
+  width: 100%;
+  min-width: 0;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--field-radius);
+  background: var(--color-bg);
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+.field::placeholder {
+  color: var(--color-text-muted);
+}
+
+.field:focus-visible {
+  outline: none;
+  border-color: var(--color-focus);
+}
+
+.field:disabled {
+  opacity: var(--opacity-disabled);
+}
+
+.sm {
+  height: var(--field-height-sm);
+  padding: 0 var(--field-padding-sm);
+  font-size: var(--font-size-12);
+}
+
+.md {
+  height: var(--field-height-md);
+  padding: 0 var(--field-padding-md);
+  font-size: var(--font-size-14);
+}
+
+.select {
+  flex-shrink: 0;
+  width: var(--select-width);
+}

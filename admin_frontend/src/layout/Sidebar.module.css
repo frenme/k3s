@@ -1,0 +1,107 @@
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  width: var(--sidebar-width);
+  height: 100svh;
+  overflow: hidden;
+  border-right: var(--border-width) solid var(--color-sidebar-border);
+  background: var(--color-sidebar);
+  color: var(--color-sidebar-text);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-width: 0;
+  padding: var(--space-16);
+  border-bottom: var(--border-width) solid var(--color-sidebar-border);
+  color: inherit;
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+
+.logo {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--logo-size);
+  height: var(--logo-size);
+  border-radius: var(--radius-6);
+  background: var(--color-surface-inverse);
+  color: var(--color-text-inverse);
+}
+
+.ellipsis {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.connection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  border-bottom: var(--border-width) solid var(--color-sidebar-border);
+}
+
+.tokenLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--color-text-muted);
+  font: var(--type-small);
+}
+
+.status {
+  margin-left: auto;
+  font: var(--type-tiny);
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.danger {
+  color: var(--color-text-danger);
+}
+
+.success {
+  color: var(--color-text-success);
+}
+
+.nav {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-12);
+  overflow-y: auto;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: var(--nav-item-gap);
+  min-width: 0;
+  padding: var(--nav-item-padding-y) var(--nav-item-padding-x);
+  border-radius: var(--nav-item-radius);
+  color: inherit;
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.link:hover {
+  background: var(--color-fill-subtle);
+}
+
+.active,
+.active:hover {
+  background: var(--color-sidebar-active);
+  font-weight: var(--weight-medium);
+}

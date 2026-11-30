@@ -1,0 +1,78 @@
+/* The font shorthand resets weight and numerals, so the modifiers below come after it. */
+.display {
+  margin: 0;
+  font: var(--type-display);
+  letter-spacing: var(--tracking-display);
+}
+
+.title {
+  margin: 0;
+  font: var(--type-title);
+  letter-spacing: var(--tracking-title);
+}
+
+.body {
+  margin: 0;
+  font: var(--type-body);
+}
+
+.caption {
+  margin: 0;
+  font: var(--type-caption);
+}
+
+.small {
+  margin: 0;
+  font: var(--type-small);
+}
+
+.overline {
+  margin: 0;
+  font: var(--type-overline);
+  letter-spacing: var(--tracking-overline);
+  text-transform: uppercase;
+}
+
+.regular {
+  font-weight: var(--weight-regular);
+}
+
+.semibold {
+  font-weight: var(--weight-semibold);
+}
+
+.tone-primary {
+  color: var(--color-text);
+}
+
+.tone-secondary {
+  color: var(--color-text-secondary);
+}
+
+.tone-tertiary {
+  color: var(--color-text-tertiary);
+}
+
+.tone-inverse {
+  color: var(--color-text-inverse);
+}
+
+.tone-danger {
+  color: var(--color-text-danger);
+}
+
+.tone-accent {
+  color: var(--color-accent);
+}
+
+.truncate {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.numeric {
+  font-variant-numeric: tabular-nums;
+}

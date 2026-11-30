@@ -1,0 +1,6 @@
+{
+  // Cloudflare Pages project of the web app: rename it before the first deploy.
+  "name": "k3s-app",
+  "compatibility_date": "2026-11-01",
+  "pages_build_output_dir": "./dist"
+}

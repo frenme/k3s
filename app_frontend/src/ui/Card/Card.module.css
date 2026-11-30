@@ -1,0 +1,34 @@
+.card {
+  border: var(--border-width) solid var(--color-border);
+  background: var(--color-surface);
+}
+
+/* Content touching the edge is clipped to the corners; padded cards keep focus rings visible. */
+.padding-none {
+  padding: 0;
+  overflow: hidden;
+}
+
+.padding-sm {
+  padding: var(--space-10) var(--space-12);
+}
+
+.padding-md {
+  padding: var(--space-16);
+}
+
+.padding-lg {
+  padding: var(--space-22);
+}
+
+.radius-sm {
+  border-radius: var(--radius-card-sm);
+}
+
+.radius-md {
+  border-radius: var(--radius-card);
+}
+
+.radius-lg {
+  border-radius: var(--radius-card-lg);
+}

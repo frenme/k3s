@@ -1,0 +1,40 @@
+/* Width, height and stroke here beat the attributes lucide puts on the svg. */
+.icon {
+  flex-shrink: 0;
+}
+
+.size-xs {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+  stroke-width: var(--icon-stroke-xs);
+}
+
+.size-sm {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  stroke-width: var(--icon-stroke-sm);
+}
+
+.size-md {
+  width: var(--icon-md);
+  height: var(--icon-md);
+  stroke-width: var(--icon-stroke-md);
+}
+
+.size-lg {
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+  stroke-width: var(--icon-stroke-lg);
+}
+
+.size-xl {
+  width: var(--icon-xl);
+  height: var(--icon-xl);
+  stroke-width: var(--icon-stroke-xl);
+}
+
+.size-2xl {
+  width: var(--icon-2xl);
+  height: var(--icon-2xl);
+  stroke-width: var(--icon-stroke-2xl);
+}

@@ -1,0 +1,44 @@
+.spinner {
+  display: inline-block;
+  flex-shrink: 0;
+  border: var(--spinner-stroke) solid currentColor;
+  border-right-color: transparent;
+  border-radius: var(--radius-full);
+  animation: spin var(--duration-spin) linear infinite;
+}
+
+.size-xs {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+}
+
+.size-sm {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+
+.size-md {
+  width: var(--icon-md);
+  height: var(--icon-md);
+}
+
+.size-lg {
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+}
+
+.size-xl {
+  width: var(--icon-xl);
+  height: var(--icon-xl);
+}
+
+.size-2xl {
+  width: var(--icon-2xl);
+  height: var(--icon-2xl);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

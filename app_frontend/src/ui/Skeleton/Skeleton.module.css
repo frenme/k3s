@@ -1,0 +1,29 @@
+.skeleton {
+  display: block;
+  background: var(--color-fill);
+  animation: pulse var(--duration-pulse) var(--ease-out) infinite alternate;
+}
+
+.text {
+  width: 100%;
+  height: var(--line-height-22);
+  border-radius: var(--radius-6);
+}
+
+.circle {
+  width: var(--avatar-md);
+  height: var(--avatar-md);
+  border-radius: var(--radius-full);
+}
+
+.block {
+  width: 100%;
+  height: var(--skeleton-block-height);
+  border-radius: var(--radius-card);
+}
+
+@keyframes pulse {
+  to {
+    opacity: var(--opacity-disabled);
+  }
+}

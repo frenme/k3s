@@ -1,0 +1,19 @@
+/* Width and height here beat the attributes lucide puts on the svg. */
+.icon {
+  flex-shrink: 0;
+}
+
+.xs {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+}
+
+.sm {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+
+.md {
+  width: var(--icon-md);
+  height: var(--icon-md);
+}

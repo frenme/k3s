@@ -1,0 +1,25 @@
+.tabs {
+  display: flex;
+  gap: var(--space-4);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.tab {
+  margin-bottom: calc(var(--border-width) * -1);
+  padding: var(--tab-padding-y) var(--tab-padding-x);
+  border: 0;
+  border-bottom: var(--tab-underline) solid transparent;
+  background: none;
+  color: var(--color-text-muted);
+  font-weight: var(--weight-medium);
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.tab:hover,
+.active {
+  color: var(--color-text);
+}
+
+.active {
+  border-bottom-color: var(--color-surface-inverse);
+}

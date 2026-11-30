@@ -1,0 +1,23 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--badge-padding-y) var(--badge-padding-x);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-full);
+  font: var(--type-small);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
+.primary {
+  background: var(--color-surface-inverse);
+  color: var(--color-text-inverse);
+}
+
+.secondary {
+  background: var(--color-fill);
+}
+
+.outline {
+  border-color: var(--color-border);
+}

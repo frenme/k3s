@@ -1,0 +1,153 @@
+/*
+  Design tokens, the only place with raw values.
+  1. Palette and scales: raw colors and sizes. Nothing outside this file reads the palette.
+  2. Semantic tokens: what a value is for. Components read these.
+  3. Component tokens: the measures of each component and of the page frame.
+*/
+
+:root {
+  color-scheme: dark;
+
+  /* 1. Palette */
+  --palette-black: #0a0a0a;
+  --palette-white: #fafafa;
+  --palette-grey-900: #171717;
+  --palette-grey-800: #262626;
+  --palette-grey-800-40: rgb(38 38 38 / 40%);
+  --palette-grey-800-20: rgb(38 38 38 / 20%);
+  --palette-grey-400: #a3a3a3;
+  --palette-grey-300: #d4d4d4;
+  --palette-zinc-900: #18181b;
+  --palette-zinc-800: #27272a;
+  --palette-zinc-100: #f4f4f5;
+  --palette-red: #f87171;
+  --palette-green: #22c55e;
+
+  /* 1. Spacing scale, named by pixels */
+  --space-0: 0px;
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-40: 40px;
+
+  /* 1. Radius scale, named by pixels */
+  --radius-4: 4px;
+  --radius-6: 6px;
+  --radius-8: 8px;
+  --radius-full: 9999px;
+
+  /* 1. Type scale: Onest, sizes 24 / 14 / 12 / 10 */
+  --font-sans: 'Onest Variable', -apple-system, system-ui, sans-serif;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --font-size-24: 24px;
+  --font-size-14: 14px;
+  --font-size-12: 12px;
+  --font-size-10: 10px;
+  --line-height-32: 32px;
+  --line-height-20: 20px;
+  --line-height-16: 16px;
+  --line-height-14: 14px;
+
+  /* 2. Colors */
+  --color-text: var(--palette-white);
+  --color-text-muted: var(--palette-grey-400);
+  --color-text-inverse: var(--palette-grey-900);
+  --color-text-danger: var(--palette-red);
+  --color-text-success: var(--palette-green);
+  --color-bg: var(--palette-black);
+  --color-surface-inverse: var(--palette-white);
+  --color-fill: var(--palette-grey-800);
+  --color-fill-subtle: var(--palette-grey-800-40);
+  --color-fill-hover: var(--palette-grey-800-20);
+  --color-border: var(--palette-grey-800);
+  --color-focus: var(--palette-grey-300);
+  --color-sidebar: var(--palette-zinc-900);
+  --color-sidebar-text: var(--palette-zinc-100);
+  --color-sidebar-active: var(--palette-zinc-800);
+  --color-sidebar-border: var(--palette-zinc-800);
+
+  /* 2. Typography */
+  --type-title: var(--weight-semibold) var(--font-size-24) / var(--line-height-32) var(--font-sans);
+  --type-body: var(--weight-regular) var(--font-size-14) / var(--line-height-20) var(--font-sans);
+  --type-small: var(--weight-regular) var(--font-size-12) / var(--line-height-16) var(--font-sans);
+  --type-tiny: var(--weight-regular) var(--font-size-10) / var(--line-height-14) var(--font-sans);
+
+  /* 2. Lines and states */
+  --border-width: 1px;
+  --focus-ring-width: 1px;
+  --focus-ring-offset: 1px;
+  --focus-ring: var(--focus-ring-width) solid var(--color-focus);
+  --opacity-disabled: 0.5;
+  --size-visually-hidden: 1px;
+
+  /* 2. Motion */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --duration-fast: 150ms;
+
+  /* 2. Icons */
+  --icon-xs: 12px;
+  --icon-sm: 14px;
+  --icon-md: 16px;
+
+  /* 3. Page frame */
+  --sidebar-width: 224px;
+  --page-padding: var(--space-32);
+  --page-title-gap: var(--space-24);
+  --page-block-gap: var(--space-20);
+  --toolbar-max-width: 768px;
+  --logo-size: 28px;
+
+  /* 3. Button */
+  --button-height-sm: 28px;
+  --button-height-md: 36px;
+  --button-padding-sm: var(--space-12);
+  --button-padding-md: var(--space-16);
+  --button-gap: var(--space-4);
+  --button-radius: var(--radius-6);
+
+  /* 3. Fields */
+  --field-height-sm: 30px;
+  --field-height-md: 36px;
+  --field-padding-sm: var(--space-8);
+  --field-padding-md: var(--space-12);
+  --field-radius: var(--radius-6);
+  --field-min-width: 160px;
+  --select-width: 144px;
+
+  /* 3. Badge */
+  --badge-padding-x: var(--space-10);
+  --badge-padding-y: var(--space-2);
+
+  /* 3. Tabs */
+  --tab-padding-x: var(--space-12);
+  --tab-padding-y: var(--space-8);
+  --tab-underline: 2px;
+
+  /* 3. Table */
+  --table-radius: var(--radius-8);
+  --table-cell-padding-x: var(--space-16);
+  --table-cell-padding-y: var(--space-8);
+  --table-state-padding: var(--space-40);
+  --table-truncate-width: 256px;
+
+  /* 3. Sidebar navigation */
+  --nav-item-padding-x: var(--space-8);
+  --nav-item-padding-y: var(--space-6);
+  --nav-item-gap: var(--space-10);
+  --nav-item-radius: var(--radius-4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+  }
+}

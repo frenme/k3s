@@ -1,0 +1,74 @@
+.button {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  color: var(--color-text);
+  touch-action: manipulation;
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    opacity var(--duration-fast) var(--ease-out);
+}
+
+/* Grows the touch target to 44px when the button is drawn smaller. */
+.button::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, var(--size-touch));
+  height: max(100%, var(--size-touch));
+  transform: translate(-50%, -50%);
+}
+
+.button:active:not(:disabled) {
+  transform: scale(var(--press-scale));
+}
+
+.button:disabled {
+  opacity: var(--opacity-disabled);
+}
+
+.sm {
+  width: var(--icon-button-sm);
+  height: var(--icon-button-sm);
+}
+
+.md {
+  width: var(--icon-button-md);
+  height: var(--icon-button-md);
+}
+
+.lg {
+  width: var(--icon-button-lg);
+  height: var(--icon-button-lg);
+}
+
+.xl {
+  width: var(--icon-button-xl);
+  height: var(--icon-button-xl);
+}
+
+.primary {
+  background: var(--color-surface-inverse);
+  color: var(--color-text-inverse);
+}
+
+.secondary {
+  background: var(--color-fill);
+}
+
+.plain {
+  background: none;
+}
+
+.glass {
+  border: var(--border-width) solid var(--color-border);
+  background: var(--color-surface-glass);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+}

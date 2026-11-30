@@ -1,0 +1,93 @@
+/* Positioned, so the hidden actions header stays inside the scroll box instead of widening the page. */
+.frame {
+  position: relative;
+  overflow-x: auto;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--table-radius);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table thead {
+  background: var(--color-fill-subtle);
+}
+
+.table th {
+  font-weight: var(--weight-medium);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table tr {
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.table tbody tr:last-child {
+  border-bottom: 0;
+}
+
+.row {
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.row:hover {
+  background: var(--color-fill-hover);
+}
+
+.cell {
+  padding: var(--table-cell-padding-y) var(--table-cell-padding-x);
+}
+
+.state {
+  padding: var(--table-state-padding) var(--table-cell-padding-x);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.strong {
+  font-weight: var(--weight-medium);
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.danger {
+  color: var(--color-text-danger);
+}
+
+/* On a wrapper, because browsers ignore max-width on table cells. */
+.truncate {
+  max-width: var(--table-truncate-width);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A width of 1% shrinks the column to its content. */
+.actions {
+  width: 1%;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.actions > * {
+  vertical-align: middle;
+}
+
+.actions > * + * {
+  margin-left: var(--space-4);
+}
+
+.hidden {
+  position: absolute;
+  width: var(--size-visually-hidden);
+  height: var(--size-visually-hidden);
+  margin: calc(var(--size-visually-hidden) * -1);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

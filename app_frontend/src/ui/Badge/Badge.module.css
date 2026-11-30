@@ -1,0 +1,42 @@
+.tag {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  height: var(--tag-height);
+  padding: 0 var(--tag-padding);
+  border-radius: var(--radius-full);
+  font: var(--type-caption);
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.tag-primary {
+  background: var(--color-surface-inverse);
+  color: var(--color-text-inverse);
+}
+
+.tag-secondary {
+  background: var(--color-fill);
+  color: var(--color-text);
+}
+
+.dot {
+  display: inline-block;
+  flex-shrink: 0;
+  width: var(--dot-size);
+  height: var(--dot-size);
+  border-radius: var(--radius-full);
+}
+
+.dot-strong {
+  background: var(--color-surface-inverse);
+}
+
+.dot-muted {
+  background: var(--color-fill);
+}
+
+.dot-accent {
+  background: var(--color-accent);
+}
