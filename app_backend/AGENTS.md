@@ -1,6 +1,6 @@
-# AGENTS.md of app/
+# AGENTS.md of app_backend/
 
-Rules for the Go services. Paths are relative to `app/`; `make` commands run from the repository root. Infrastructure: `infra/AGENTS.md`.
+Rules for the Go services. Paths are relative to `app_backend/`; `make` commands run from the repository root. Infrastructure: `infra/AGENTS.md`.
 
 ## Layout
 

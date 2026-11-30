@@ -21,4 +21,4 @@ Checks before a commit: `npm run lint && npm test && npm run build`. `make admin
 - Props follow `app_frontend`: `variant` for the look, `size` for the measure, `tone` for a color, `onValueChange` for a controlled value. Icon-only buttons need `label`.
 - Tables are `DataTable` with `Column` objects; the look of a cell is `tone`, `truncate` or `actions`, not a class.
 - Lists use the cursor pages of the backend (`useApiPages`: `cursor` and `next_cursor`).
-- Response types in `src/lib/types.ts` follow `app/internal/admin/<resource>/v1/dto.go` (and `app/openapi/admin.yaml`); change them together.
+- Response types in `src/lib/types.ts` follow `app_backend/internal/admin/<resource>/v1/dto.go` (and `app_backend/openapi/admin.yaml`); change them together.

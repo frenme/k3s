@@ -7,7 +7,7 @@ make admin          # from the repository root, http://localhost:3000
 npm run lint        # oxlint and the token check
 npm test            # component tests in jsdom
 npm run build       # type check and production build into dist/
-make web-deploy APP=admin_frontend   # publish to Cloudflare Pages (see wrangler.jsonc)
+make web-deploy WEB=admin_frontend   # publish to Cloudflare Pages (see wrangler.jsonc)
 ```
 
 The backend URL (by default `http://localhost:8080`) and the admin JWT are set in the sidebar and kept in the browser's `localStorage`, one token per URL.

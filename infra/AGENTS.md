@@ -1,6 +1,6 @@
 # AGENTS.md of infra/
 
-Rules for the infrastructure and for investigating the clusters. Paths are relative to `infra/`; `make` runs from the repository root. The services: `app/AGENTS.md`.
+Rules for the infrastructure and for investigating the clusters. Paths are relative to `infra/`; `make` runs from the repository root. The services: `app_backend/AGENTS.md`.
 
 ## Layout
 
@@ -51,7 +51,7 @@ Platform namespaces: `monitoring`, `cnpg-system`, `cert-manager` (only with `bac
 - Keys and types are in `deploy/environments/apps.schema.json`; Helmfile rejects an unknown key or a non-boolean flag. A new flag goes to that file first. Special keys: `gateway`, `readAllSchemas` (admin), `healthCheck` (`common`), `values` (chart values, merged over `appDefaults` and the env's `apps.<name>.values`).
 - Derived in `values/derived/app.yaml.gotmpl`: database and redis settings, `ROUTES`, `HEALTH_TARGETS` and the NetworkPolicy (`:8080` only from the gateway and the `healthCheck` app, `:8081` from every pod labeled `app.kubernetes.io/part-of: app`).
 - The database password of a service is `sha256sum(DB_SECRET + "/" + <name>)` (`values/derived/secrets.yaml.gotmpl`), no per-service secret. Changing `DB_SECRET` changes every password: CNPG updates the roles, pods roll on the secret checksum, expect a short burst of auth errors.
-- A new service needs only its registry line and, for its own rate limit, a route in `apps.gateway.values.ingress.routes`. CI `images` and `scan` loop over `app/cmd`.
+- A new service needs only its registry line and, for its own rate limit, a route in `apps.gateway.values.ingress.routes`. CI `images` and `scan` loop over `app_backend/cmd`.
 - `values/base/<release>.yaml` is for vendor charts; a missing file is ignored on purpose.
 
 ## Connecting

@@ -1,4 +1,4 @@
-# app
+# app_backend
 
 Go microservices of the template. One module (`github.com/egor/k3s-base`), one binary per service in `cmd/`.
 
@@ -20,7 +20,7 @@ internal/clients/       HTTP clients of the services
 internal/lib/           shared code: app bootstrap, httpx, pg, cache, lock, pagination, idempotency
 openapi/                OpenAPI specs, generated from the code
 e2e/                    tests against the local cluster
-Dockerfile              builds one service: --build-arg SERVICE=<name>, build context is app/
+Dockerfile              builds one service: --build-arg SERVICE=<name>, build context is app_backend/
 ```
 
 ## Commands

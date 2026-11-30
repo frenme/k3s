@@ -7,7 +7,7 @@ make app            # from the repository root, http://localhost:5173
 npm run lint        # oxlint and the token check
 npm test            # component tests in jsdom
 npm run build       # type check and production build into dist/
-make web-deploy APP=app_frontend   # publish to Cloudflare Pages (see wrangler.jsonc)
+make web-deploy WEB=app_frontend   # publish to Cloudflare Pages (see wrangler.jsonc)
 ```
 
 ## Stack

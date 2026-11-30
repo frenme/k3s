@@ -7,8 +7,8 @@ REGISTRY ?= k3s-base
 COMMIT ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo none)
 export REGISTRY TAG
 
-APP := app
-GO_SERVICES := $(notdir $(wildcard $(APP)/cmd/*))
+BACKEND := app_backend
+GO_SERVICES := $(notdir $(wildcard $(BACKEND)/cmd/*))
 ENV_FILE := infra/deploy/environments/$(ENV).yaml
 NAMESPACE := $(shell sed -n 's/^namespace: *//p' $(ENV_FILE))
 CONTEXT := $(shell sed -n 's/^kubeContext: *//p' $(ENV_FILE))
@@ -35,7 +35,7 @@ endef
 .PHONY: fmt lint openapi test test-integration e2e images push
 .PHONY: up down deploy template status logs restart grafana
 .PHONY: db-status db-promote psql backup-now
-.PHONY: admin app web-check web-deploy
+.PHONY: admin app landing web-check web-deploy
 .PHONY: infra-plan infra-apply infra-destroy kubeconfig wait-nodes bootstrap sealed-secrets env-file seal seal-cert install-host agent-kubeconfig mcp
 
 help:
@@ -60,31 +60,31 @@ registry-set:
 	@[ "$(REGISTRY)" != k3s-base ] && [ "$(TAG)" != dev ] || { echo "set REGISTRY and TAG, for example REGISTRY=ghcr.io/me/app TAG=v1"; exit 1; }
 
 fmt: ## format go code
-	cd $(APP) && golangci-lint fmt ./...
+	cd $(BACKEND) && golangci-lint fmt ./...
 
 lint: ## formatting, golangci-lint, the k3s config check and lint every release of ENV
-	cd $(APP) && golangci-lint fmt --diff ./...
-	cd $(APP) && golangci-lint run ./...
+	cd $(BACKEND) && golangci-lint fmt --diff ./...
+	cd $(BACKEND) && golangci-lint run ./...
 	infra/scripts/check-k3s.sh
 	$(if $(filter local,$(ENV)),,REGISTRY=lint.invalid TAG=lint) $(HELMFILE) lint
 
 openapi: ## regenerate openapi/*.yaml from the code
-	go -C $(APP) run ./openapi
+	go -C $(BACKEND) run ./openapi
 
 test: ## unit tests
-	go -C $(APP) test -race -count=1 ./...
+	go -C $(BACKEND) test -race -count=1 ./...
 
 test-integration: ## tests against a real postgres and redis (needs docker)
-	go -C $(APP) test -tags integration -count=1 ./...
+	go -C $(BACKEND) test -tags integration -count=1 ./...
 
 e2e: local-only ## end to end tests against the local ingress
-	go -C $(APP) test -tags e2e -count=1 ./e2e
+	go -C $(BACKEND) test -tags e2e -count=1 ./e2e
 
 images: ## build container images tagged REGISTRY/<service>:TAG
-	@for s in $(GO_SERVICES); do docker build -q --build-arg SERVICE=$$s --build-arg VERSION=$(TAG) --build-arg COMMIT=$(COMMIT) -t $(REGISTRY)/$$s:$(TAG) $(APP) || exit 1; done
+	@for s in $(GO_SERVICES); do docker build -q --build-arg SERVICE=$$s --build-arg VERSION=$(TAG) --build-arg COMMIT=$(COMMIT) -t $(REGISTRY)/$$s:$(TAG) $(BACKEND) || exit 1; done
 
 push: registry-set ## build for linux/amd64 and push every image: make push REGISTRY=ghcr.io/me/app TAG=v1
-	@for s in $(GO_SERVICES); do docker buildx build --platform linux/amd64 --build-arg SERVICE=$$s --build-arg VERSION=$(TAG) --build-arg COMMIT=$(COMMIT) -t $(REGISTRY)/$$s:$(TAG) --push $(APP) || exit 1; done
+	@for s in $(GO_SERVICES); do docker buildx build --platform linux/amd64 --build-arg SERVICE=$$s --build-arg VERSION=$(TAG) --build-arg COMMIT=$(COMMIT) -t $(REGISTRY)/$$s:$(TAG) --push $(BACKEND) || exit 1; done
 
 up: local-only images ## build, create the local cluster if needed, load images and deploy
 	k3d cluster get $(CLUSTER) >/dev/null 2>&1 || k3d cluster create --config infra/k3d/cluster.yaml --wait
@@ -134,14 +134,17 @@ admin: ## the admin panel on http://localhost:3000, the backend URL and an admin
 app: ## the web app on http://localhost:5173
 	cd $(APP_WEB) && { [ -d node_modules ] || npm ci; } && npm run dev
 
+landing: ## the landing page on http://localhost:8000
+	python3 -m http.server -d landing/public 8000
+
 web-check: ## lint, test and build both frontends
 	@for d in $(ADMIN) $(APP_WEB); do (cd $$d && { [ -d node_modules ] || npm ci; } && npm run lint && npm test && npm run build) || exit 1; done
 
-web-deploy: ## publish a frontend to Cloudflare Pages: make web-deploy APP=admin_frontend (project name in its wrangler.jsonc, needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID from secrets.local)
-	@[ -f "$(APP)/wrangler.jsonc" ] || { echo "usage: make web-deploy APP=$(ADMIN)|$(APP_WEB)"; exit 1; }
+web-deploy: ## publish a frontend to Cloudflare Pages: make web-deploy WEB=admin_frontend|app_frontend|landing (project name in its wrangler.jsonc, needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID from secrets.local)
+	@[ -f "$(WEB)/wrangler.jsonc" ] || { echo "usage: make web-deploy WEB=$(ADMIN)|$(APP_WEB)|landing"; exit 1; }
 	@set -euo pipefail; [ ! -f secrets.local ] || { set -a; . ./secrets.local; set +a; }; \
 	[ -n "$${CLOUDFLARE_API_TOKEN:-}" ] && [ -n "$${CLOUDFLARE_ACCOUNT_ID:-}" ] || { echo "set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in secrets.local or the environment"; exit 1; }; \
-	cd $(APP) && { [ -d node_modules ] || npm ci; } && npm run build && npx --yes wrangler@$(WRANGLER_VERSION) pages deploy --branch main
+	cd $(WEB) && { [ ! -f package.json ] || { { [ -d node_modules ] || npm ci; } && npm run build; }; } && npx --yes wrangler@$(WRANGLER_VERSION) pages deploy --branch main
 
 infra-plan: remote-only ## plan servers of ENV
 	$(call terraform,plan)
