@@ -19,15 +19,19 @@ export interface DataTableProps<T> {
   /** undefined while loading. */
   rows: T[] | undefined
   rowKey: (row: T) => string
+  /** Replaces the empty or loading state. Rows already loaded stay, with this message above them. */
   error?: Error
   empty: string
 }
 
 export function DataTable<T>({ columns, rows, rowKey, error, empty }: DataTableProps<T>) {
+  const message = error ? <span className={styles.danger}>{error.message}</span> : null
   let state: ReactNode = null
-  if (error) state = <span className={styles.danger}>{error.message}</span>
-  else if (!rows) state = 'Loading...'
-  else if (!rows.length) state = empty
+  if (!rows?.length) {
+    if (message) state = message
+    else if (!rows) state = 'Loading...'
+    else state = empty
+  }
 
   return (
     <div className={styles.frame}>
@@ -42,6 +46,13 @@ export function DataTable<T>({ columns, rows, rowKey, error, empty }: DataTableP
           </tr>
         </thead>
         <tbody>
+          {message && !!rows?.length && (
+            <tr>
+              <td colSpan={columns.length} className={clsx(styles.cell, styles.danger)}>
+                {message}
+              </td>
+            </tr>
+          )}
           {state ? (
             <tr>
               <td colSpan={columns.length} className={styles.state}>

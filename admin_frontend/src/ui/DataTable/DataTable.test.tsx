@@ -24,10 +24,20 @@ describe('DataTable', () => {
     expect(screen.getByRole('cell', { name: 'Nothing here' })).toBeInTheDocument()
   })
 
-  it('shows the error over the rows', () => {
+  it('shows the error instead of loading or the empty text when nothing is loaded', () => {
+    const { rerender } = render(table({ rows: undefined, error: new Error('Cannot reach the backend') }))
+    expect(screen.getByRole('cell', { name: 'Cannot reach the backend' })).toBeInTheDocument()
+    expect(screen.queryByText('Loading...')).not.toBeInTheDocument()
+
+    rerender(table({ rows: [], error: new Error('Cannot reach the backend') }))
+    expect(screen.getByRole('cell', { name: 'Cannot reach the backend' })).toBeInTheDocument()
+    expect(screen.queryByText('Nothing here')).not.toBeInTheDocument()
+  })
+
+  it('keeps loaded rows and shows the error above them', () => {
     render(table({ rows: [{ id: '1', name: 'Ann' }], error: new Error('Cannot reach the backend') }))
     expect(screen.getByText('Cannot reach the backend')).toBeInTheDocument()
-    expect(screen.queryByText('Ann')).not.toBeInTheDocument()
+    expect(screen.getByText('Ann')).toBeInTheDocument()
   })
 
   it('wraps a truncated cell, since browsers ignore max-width on the cell itself', () => {
