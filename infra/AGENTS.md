@@ -1,6 +1,6 @@
 # AGENTS.md of infra/
 
-Rules for the infrastructure and for investigating the clusters. Paths are relative to `infra/`; `make` runs from the repository root. The services: `app_backend/AGENTS.md`.
+Rules for the infrastructure and for investigating the clusters. Paths are relative to `infra/`; `make` runs from the repository root. The services: `backend/AGENTS.md`.
 
 ## Layout
 
@@ -29,6 +29,7 @@ Platform namespaces: `monitoring`, `cnpg-system`, `cert-manager` (only with `bac
 - A key an app reads comes from `env` (ConfigMap `<name>-env`) or `secretEnv` (Secret `<name>-env`) of its entry in `common.yaml`; `environments/env.yaml.gotmpl` parses the file and `values/derived/secrets.yaml.gotmpl` builds the `secrets` chart values. An unknown key or a missing one fails the render. Pods roll when `secretsChecksum` changes. Secrets of CloudNativePG roles are `kubernetes.io/basic-auth` with the label `cnpg.io/reload` (`secretMeta` of the chart).
 - A cluster that already runs the old plain Secrets (`<name>`, `postgres-<name>`, `redis`): the controller will not overwrite a Secret it does not own, so before the first deploy annotate those with `sealedsecrets.bitnami.com/managed=true` (or delete them and accept the restart).
 - Order for a new cluster: `make env-file`, fill the file, `make sealed-secrets seal-cert seal` (the cluster must exist; the sealing key is the cluster's, so a rebuilt cluster needs `seal-cert` and `seal` again), commit, `make deploy`. `make bootstrap` = `infra-apply`, `kubeconfig`, `wait-nodes`, sealing, `deploy`; images first from `make push`.
+- CI runners (`make runner`, `scripts/runner.sh`, details in `README.md` CI): off until the repository variable `RUNS_ON=self-hosted`. `ci-checks` (`ciBuilds: true`, dev) runs pull requests of this repository, never of a fork, and has no cluster access; `ci-release` builds and deploys only `main` and `v*` tags, as the ServiceAccount `ci-deploy` (`cluster-admin`). Both run rootless Docker inside `ci.slice` (half of the CPUs, 3/8 of the memory). Change the runners only in `scripts/runner.sh` and run `make runner` again.
 - `make install-host` (`scripts/install-host.sh`) installs k3s on an existing Ubuntu with the cloud-init config; no firewalls. Terraform outputs: `server_ip` and `node_count` feed the Makefile, `node_ips` is for your DNS.
 - The agent token and the edge taint come from cloud-init, so they reach only servers created after the change; on an existing one edit `/etc/rancher/k3s/config.yaml` by hand.
 - `make lint` also runs `scripts/check-k3s.sh`: the k3s config of `terraform/templates/*.tftpl` and `scripts/install-host.sh` must stay the same; change both.
@@ -51,7 +52,7 @@ Platform namespaces: `monitoring`, `cnpg-system`, `cert-manager` (only with `bac
 - Keys and types are in `deploy/environments/apps.schema.json`; Helmfile rejects an unknown key or a non-boolean flag. A new flag goes to that file first. Special keys: `gateway`, `readAllSchemas` (admin), `healthCheck` (`common`), `values` (chart values, merged over `appDefaults` and the env's `apps.<name>.values`).
 - Derived in `values/derived/app.yaml.gotmpl`: database and redis settings, `ROUTES`, `HEALTH_TARGETS` and the NetworkPolicy (`:8080` only from the gateway and the `healthCheck` app, `:8081` from every pod labeled `app.kubernetes.io/part-of: app`).
 - The database password of a service is `sha256sum(DB_SECRET + "/" + <name>)` (`values/derived/secrets.yaml.gotmpl`), no per-service secret. Changing `DB_SECRET` changes every password: CNPG updates the roles, pods roll on the secret checksum, expect a short burst of auth errors.
-- A new service needs only its registry line and, for its own rate limit, a route in `apps.gateway.values.ingress.routes`. CI `images` and `scan` loop over `app_backend/cmd`.
+- A new service needs only its registry line and, for its own rate limit, a route in `apps.gateway.values.ingress.routes`. CI `images` and `scan` (`release.yml`) loop over `backend/cmd`.
 - `values/base/<release>.yaml` is for vendor charts; a missing file is ignored on purpose.
 
 ## Connecting

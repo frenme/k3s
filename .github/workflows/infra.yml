@@ -1,0 +1,38 @@
+name: infra
+
+# The Helm lint and the Terraform checks, on a pull request that changes the infrastructure.
+# RUNS_ON = self-hosted runs it on the runner of the dev server (make runner), but never for a pull request from a fork:
+# this repository is public, and that code must not run on a server.
+on:
+  pull_request:
+    paths:
+      - "infra/**"
+      - ".github/workflows/infra.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  helm:
+    runs-on: ${{ vars.RUNS_ON == 'self-hosted' && github.event.pull_request.head.repo.full_name == github.repository && 'checks' || 'ubuntu-latest' }}
+    container: ghcr.io/helmfile/helmfile:v1.8.2
+    env:
+      HELMFILE: helmfile -f infra/deploy/helmfile.yaml.gotmpl
+      REGISTRY: lint.invalid
+      TAG: lint
+    steps:
+      - uses: actions/checkout@v7
+      - run: $HELMFILE -e local lint
+      - run: for env in dev prod; do [ ! -f "infra/deploy/sealed/$env.yaml" ] || $HELMFILE -e "$env" lint || exit 1; done
+
+  terraform:
+    runs-on: ${{ vars.RUNS_ON == 'self-hosted' && github.event.pull_request.head.repo.full_name == github.repository && 'checks' || 'ubuntu-latest' }}
+    container: hashicorp/terraform:1.16
+    defaults:
+      run:
+        working-directory: infra/terraform
+    steps:
+      - uses: actions/checkout@v7
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false -input=false
+      - run: terraform validate

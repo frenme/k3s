@@ -7,12 +7,14 @@ REGISTRY ?= k3s-base
 COMMIT ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo none)
 export REGISTRY TAG
 
-BACKEND := app_backend
+BACKEND := backend
 GO_SERVICES := $(notdir $(wildcard $(BACKEND)/cmd/*))
 ENV_FILE := infra/deploy/environments/$(ENV).yaml
 NAMESPACE := $(shell sed -n 's/^namespace: *//p' $(ENV_FILE))
 CONTEXT := $(shell sed -n 's/^kubeContext: *//p' $(ENV_FILE))
 KUBECTL := kubectl --context $(CONTEXT) -n $(NAMESPACE)
+# Whether the server of a remote env also runs the checks and the release builds of CI (make runner).
+CI_BUILDS := $(or $(shell sed -n 's/^ciBuilds: *//p' $(ENV_FILE)),false)
 CNPG := kubectl cnpg --context $(CONTEXT) -n $(NAMESPACE)
 HELMFILE := helmfile -f infra/deploy/helmfile.yaml.gotmpl -e $(ENV)
 TERRAFORM := terraform -chdir=infra/terraform
@@ -21,7 +23,7 @@ SCRIPT := uv run -q --no-project --with pyyaml==6.0.4 python infra/scripts
 MCP_IMAGE := grafana/mcp-grafana:2.1.1
 WRANGLER_VERSION := 4.169.1
 MCP_TOOLS := search,datasource,prometheus,loki,tempo,alerting,dashboard,navigation
-TOOLS := go golangci-lint docker kubectl helm helmfile kubeseal k3d terraform kubectl-cnpg uv npm openssl
+TOOLS := go golangci-lint docker kubectl helm helmfile kubeseal k3d terraform kubectl-cnpg uv npm openssl gh
 ADMIN := admin_frontend
 APP_WEB := app_frontend
 
@@ -36,7 +38,7 @@ endef
 .PHONY: up down deploy template status logs restart grafana
 .PHONY: db-status db-promote psql backup-now
 .PHONY: admin app web-check web-deploy
-.PHONY: infra-plan infra-apply infra-destroy kubeconfig wait-nodes bootstrap sealed-secrets env-file seal seal-cert install-host agent-kubeconfig mcp
+.PHONY: infra-plan infra-apply infra-destroy kubeconfig runner wait-nodes bootstrap sealed-secrets env-file seal seal-cert install-host agent-kubeconfig mcp
 
 help:
 	@grep -hE '^[a-z0-9-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "%-18s %s\n", $$1, $$2}'
@@ -164,6 +166,15 @@ kubeconfig: remote-only ## kubeconfig of the core server, waits for k3s: make ku
 	[ -n "$$raw" ] || { echo "k3s did not come up on $$host"; exit 1; }; \
 	echo "$$raw" | sed -e "s/127.0.0.1/$$host/" -e "s/: default$$/: $(CONTEXT)/" > kubeconfig-$(ENV).yaml; \
 	echo "KUBECONFIG=$$PWD/kubeconfig-$(ENV).yaml"
+
+runner: remote-only ## GitHub Actions runners on the core server of ENV, run again to update them: make runner ENV=dev [HOST=1.2.3.4]
+	@set -euo pipefail; \
+	host="$(HOST)"; \
+	[ -n "$$host" ] || host=$$($(TERRAFORM) init -input=false >/dev/null && $(TERRAFORM) workspace select $(ENV) >/dev/null && $(TERRAFORM) output -raw server_ip); \
+	repo=$$(gh repo view --json nameWithOwner -q .nameWithOwner); \
+	token=$$(gh api -X POST repos/$$repo/actions/runners/registration-token -q .token); \
+	ssh -o StrictHostKeyChecking=accept-new $(SSH_USER)@$$host 'cat > /usr/local/sbin/ci-runner && chmod 755 /usr/local/sbin/ci-runner' < infra/scripts/runner.sh; \
+	printf '%s\n' "$$token" | ssh $(SSH_USER)@$$host /usr/local/sbin/ci-runner $(ENV) $(CONTEXT) $$repo $(CI_BUILDS)
 
 wait-nodes: remote-only ## wait until every server of ENV is Ready (uses kubeconfig-ENV.yaml)
 	@set -euo pipefail; \

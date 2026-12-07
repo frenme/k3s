@@ -1,0 +1,16 @@
+name: helmfile
+description: Helm and Helmfile for the deploy, installed without root.
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        # The versions in the image ghcr.io/helmfile/helmfile:v1.8.2 of the Helm lint (infra.yml).
+        HELM_VERSION: v4.3.1
+        HELMFILE_VERSION: 1.8.2
+      run: |
+        bin="$RUNNER_TEMP/bin"
+        mkdir -p "$bin"
+        curl -fsSL "https://get.helm.sh/helm-$HELM_VERSION-linux-amd64.tar.gz" | tar -xz -C "$bin" --strip-components=1 linux-amd64/helm
+        curl -fsSL "https://github.com/helmfile/helmfile/releases/download/v$HELMFILE_VERSION/helmfile_${HELMFILE_VERSION}_linux_amd64.tar.gz" | tar -xz -C "$bin" helmfile
+        echo "$bin" >> "$GITHUB_PATH"

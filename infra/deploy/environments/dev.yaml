@@ -1,6 +1,8 @@
 namespace: app-dev
 kubeContext: k3s-dev
 subdomain: dev
+# make runner: this server also runs the checks of pull requests and the release builds of CI, not only its deploy.
+ciBuilds: true
 
 appDefaults:
   autoscaling:

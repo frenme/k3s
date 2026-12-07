@@ -1,0 +1,70 @@
+name: go
+
+# The checks of the Go services, on a pull request that changes them: lint, unit and integration tests.
+# RUNS_ON = self-hosted runs it on the runner of the dev server (make runner), but never for a pull request from a fork:
+# this repository is public, and that code must not run on a server.
+on:
+  pull_request:
+    paths:
+      - "backend/**"
+      - ".github/workflows/go.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  go:
+    runs-on: ${{ vars.RUNS_ON == 'self-hosted' && github.event.pull_request.head.repo.full_name == github.repository && 'checks' || 'ubuntu-latest' }}
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go vet -tags e2e ./e2e
+      - run: go test -race -count=1 ./...
+
+  golangci-lint:
+    runs-on: ${{ vars.RUNS_ON == 'self-hosted' && github.event.pull_request.head.repo.full_name == github.repository && 'checks' || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - uses: golangci/golangci-lint-action@v9
+        with:
+          version: v2.15.0
+          working-directory: backend
+
+  openapi:
+    runs-on: ${{ vars.RUNS_ON == 'self-hosted' && github.event.pull_request.head.repo.full_name == github.repository && 'checks' || 'ubuntu-latest' }}
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - run: go run ./openapi
+      - run: git diff --exit-code -- openapi internal/gateway
+
+  integration:
+    runs-on: ${{ vars.RUNS_ON == 'self-hosted' && github.event.pull_request.head.repo.full_name == github.repository && 'checks' || 'ubuntu-latest' }}
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - run: go test -tags integration -count=1 ./...

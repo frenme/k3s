@@ -1,0 +1,64 @@
+name: release
+
+# A v* tag builds the images, scans them and deploys dev; prod is by hand (deploy.yml). The checks ran on the pull request.
+# RUNS_ON = self-hosted moves the jobs to the runner of the dev server (make runner).
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+env:
+  REGISTRY: ghcr.io/${{ github.repository }}
+
+jobs:
+  images:
+    runs-on: ${{ vars.RUNS_ON == 'self-hosted' && 'release' || 'ubuntu-latest' }}
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - run: |
+          for path in backend/cmd/*; do
+            service=${path##*/}
+            docker buildx build --push \
+              --platform linux/amd64,linux/arm64 \
+              --build-arg SERVICE="$service" \
+              --build-arg VERSION="$GITHUB_REF_NAME" \
+              --build-arg COMMIT="$GITHUB_SHA" \
+              --provenance=mode=max \
+              --sbom=true \
+              --tag "$REGISTRY/$service:$GITHUB_REF_NAME" backend
+          done
+
+  scan:
+    needs: images
+    runs-on: ${{ vars.RUNS_ON == 'self-hosted' && 'release' || 'ubuntu-latest' }}
+    container: aquasec/trivy:0.76.1
+    permissions:
+      contents: read
+      packages: read
+    env:
+      TRIVY_USERNAME: ${{ github.actor }}
+      TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          for path in backend/cmd/*; do
+            trivy image --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 "$REGISTRY/${path##*/}:$GITHUB_REF_NAME"
+          done
+
+  deploy-dev:
+    needs: scan
+    uses: ./.github/workflows/deploy.yml
+    with:
+      environment: dev
+    secrets: inherit

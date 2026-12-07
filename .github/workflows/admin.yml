@@ -1,0 +1,31 @@
+name: admin
+
+# The checks of the admin panel, on a pull request that changes it.
+# RUNS_ON = self-hosted runs it on the runner of the dev server (make runner), but never for a pull request from a fork:
+# this repository is public, and that code must not run on a server.
+on:
+  pull_request:
+    paths:
+      - "admin_frontend/**"
+      - ".github/workflows/admin.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  admin:
+    runs-on: ${{ vars.RUNS_ON == 'self-hosted' && github.event.pull_request.head.repo.full_name == github.repository && 'checks' || 'ubuntu-latest' }}
+    defaults:
+      run:
+        working-directory: admin_frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: admin_frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build

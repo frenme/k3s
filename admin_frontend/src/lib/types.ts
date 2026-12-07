@@ -1,4 +1,4 @@
-// Response shapes of the backend, see app_backend/internal/admin/<resource>/v1/dto.go and app_backend/openapi/admin.yaml.
+// Response shapes of the backend, see backend/internal/admin/<resource>/v1/dto.go and backend/openapi/admin.yaml.
 
 export type Page<T> = { items: T[]; next_cursor?: string }
 

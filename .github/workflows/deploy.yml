@@ -1,6 +1,8 @@
 name: deploy
 
-# ci deploys dev after a v* tag; prod by hand: gh workflow run deploy.yml --ref <tag> -f environment=prod
+# release deploys dev after a v* tag; prod by hand: gh workflow run deploy.yml --ref <tag> -f environment=prod
+# RUNS_ON = self-hosted deploys from the runner on the server of the env (make runner), which takes only main and v*
+# tags; without it GitHub's runner deploys with the repository secret KUBECONFIG.
 on:
   workflow_call:
     inputs:
@@ -17,23 +19,38 @@ on:
 permissions:
   contents: read
 
+env:
+  ENVIRONMENT: ${{ inputs.environment }}
+  REGISTRY: ghcr.io/${{ github.repository }}
+  TAG: ${{ github.ref_name }}
+
 jobs:
-  deploy:
-    if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-latest
-    container: ghcr.io/helmfile/helmfile:v1.8.2
+  # The runner of the env reaches its API directly with the kubeconfig make runner gave it, so it needs no secrets.
+  self-hosted:
+    if: startsWith(github.ref, 'refs/tags/v') && vars.RUNS_ON == 'self-hosted'
+    runs-on: deploy-${{ inputs.environment }}
     concurrency: deploy-${{ inputs.environment }}
-    env:
-      ENVIRONMENT: ${{ inputs.environment }}
-      REGISTRY: ghcr.io/${{ github.repository }}
-      TAG: ${{ github.ref_name }}
-      KUBECONFIG_CONTENT: ${{ secrets.KUBECONFIG }}
     steps:
       - uses: actions/checkout@v7
+      - uses: ./.github/actions/helmfile
       - run: |
-          [ -n "$KUBECONFIG_CONTENT" ] || { echo "set the repository secret KUBECONFIG (the kubeconfig file)"; exit 1; }
           [ -f "infra/deploy/sealed/$ENVIRONMENT.yaml" ] || { echo "infra/deploy/sealed/$ENVIRONMENT.yaml is missing: make seal ENV=$ENVIRONMENT and commit it"; exit 1; }
+          helmfile -f infra/deploy/helmfile.yaml.gotmpl -e "$ENVIRONMENT" sync
+
+  github:
+    if: startsWith(github.ref, 'refs/tags/v') && vars.RUNS_ON != 'self-hosted'
+    runs-on: ubuntu-latest
+    concurrency: deploy-${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/helmfile
+      - env:
+          KUBECONFIG_CONTENT: ${{ secrets.KUBECONFIG }}
+        run: |
+          [ -n "$KUBECONFIG_CONTENT" ] || { echo "set the repository secret KUBECONFIG (the kubeconfig file)"; exit 1; }
           umask 077
           printf '%s\n' "$KUBECONFIG_CONTENT" > "$RUNNER_TEMP/kubeconfig"
           echo "KUBECONFIG=$RUNNER_TEMP/kubeconfig" >> "$GITHUB_ENV"
-      - run: helmfile -f infra/deploy/helmfile.yaml.gotmpl -e "$ENVIRONMENT" sync
+      - run: |
+          [ -f "infra/deploy/sealed/$ENVIRONMENT.yaml" ] || { echo "infra/deploy/sealed/$ENVIRONMENT.yaml is missing: make seal ENV=$ENVIRONMENT and commit it"; exit 1; }
+          helmfile -f infra/deploy/helmfile.yaml.gotmpl -e "$ENVIRONMENT" sync
